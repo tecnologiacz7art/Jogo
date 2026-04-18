@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Nosso Jogo ❤️</title>
+
+<style>
+body {
+  background: #020409;
+  color: #e6f1ff;
+  font-family: 'Segoe UI', sans-serif;
+  text-align: center;
+}
+
+/* topo */
+h1 {
+  margin: 20px;
+  color: #ff4d4d;
+}
+
+/* info */
+.info {
+  margin-bottom: 10px;
+}
+
+/* grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 80px);
+  gap: 12px;
+  justify-content: center;
+}
+
+/* carta */
+.card {
+  width: 80px;
+  height: 80px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s;
+}
+
+.card.flipped .inner {
+  transform: rotateY(180deg);
+}
+
+.front, .back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  backface-visibility: hidden;
+}
+
+.front {
+  background: linear-gradient(135deg,  #ff6666, #ff4d4d);
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* vitória */
+#win {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #ff4d4d;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 0 25px black;
+}
+
+#inicio {
+  height: 100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:20px;
+}
+
+#inicio h1 {
+  font-size: 28px;
+  color: #ff6666;
+}
+
+#inicio button {
+  padding: 12px 25px;
+  border:none;
+  border-radius:25px;
+  background: linear-gradient(45deg,#ff6666, #ff5c5c);
+  color:white;
+  cursor:pointer;
+  box-shadow:0 0 15px #ff6666;
+}
+
+h1 {
+  text-align: center;
+  margin: 20px 0 5px;
+  font-size: 28px;
+  color: #ff4d4d;
+  text-shadow: 0 0 15px #ff6666;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="inicio">
+  <h1>Nosso Jogo❤️</h1>
+  <p>Vamos começar o jogo?</p>
+  <button onclick="iniciarJogo()">Começar</button>
+</div>
+
+<div id="jogo" style="display:none;"></div>
+
+<div class="info">
+<h1>Lhayla & Rebeca❤️</h1>
+<p style="text-align:center;"></p>
+⏱️ Tempo: <span id="tempo">0</span>s |
+🎯 Jogadas: <span id="jogadas">0</span>
+</div>
+
+<div class="grid" id="game"></div>
+
+<div id="win">
+<h2>🎉 Parabéns!</h2>
+<p>Você completou nosso jogo ❤️</p>
+<button onclick="location.reload()">Jogar novamente</button>
+</div>
+
+<script>
+//JOGO INICIO //
+function iniciarJogo(){
+  document.getElementById("inicio").style.display = "none";
+  document.getElementById("jogo").style.display = "block";
+}
+
+const imagens = [
+"foto1.jpg","foto1.jpg",
+"foto2.jpg","foto2.jpg",
+"foto3.jpg","foto3.jpg",
+"foto4.jpg","foto4.jpg",
+"foto5.jpg","foto5.jpg",
+"foto6.jpg","foto6.jpg",
+"foto7.jpg","foto7.jpg",
+"foto8.jpg","foto8.jpg"
+];
+
+imagens.sort(()=>0.5-Math.random());
+
+let game = document.getElementById("game");
+let primeira = null;
+let segunda = null;
+let lock = false;
+let acertos = 0;
+let jogadas = 0;
+let tempo = 0;
+
+// tempo
+setInterval(()=>{
+ tempo++;
+ document.getElementById("tempo").innerText = tempo;
+},1000);
+
+// criar cartas
+imagens.forEach(src=>{
+ let card = document.createElement("div");
+ card.className = "card";
+
+ let inner = document.createElement("div");
+ inner.className = "inner";
+
+ let front = document.createElement("div");
+ front.className = "front";
+
+ let back = document.createElement("div");
+ back.className = "back";
+
+ let img = document.createElement("img");
+ img.src = src;
+
+ back.appendChild(img);
+ inner.appendChild(front);
+ inner.appendChild(back);
+ card.appendChild(inner);
+
+ card.onclick = ()=>{
+  if(lock || card.classList.contains("flipped")) return;
+
+  card.classList.add("flipped");
+
+  if(!primeira){
+    primeira = card;
+  } else {
+    segunda = card;
+    lock = true;
+    jogadas++;
+    document.getElementById("jogadas").innerText = jogadas;
+
+    let img1 = primeira.querySelector("img").src;
+    let img2 = segunda.querySelector("img").src;
+
+    if(img1 === img2){
+      acertos++;
+      primeira = null;
+      segunda = null;
+      lock = false;
+
+      if(acertos === imagens.length / 2){
+        setTimeout(()=>{
+          document.getElementById("win").style.display = "block";
+        },500);
+      }
+
+    } else {
+      setTimeout(()=>{
+        primeira.classList.remove("flipped");
+        segunda.classList.remove("flipped");
+        primeira = null;
+        segunda = null;
+        lock = false;
+      },800);
+    }
+  }
+ };
+
+ game.appendChild(card);
+});
+
+</script>
+
+</body>
+</html>
